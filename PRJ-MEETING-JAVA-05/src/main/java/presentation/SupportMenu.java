@@ -5,21 +5,19 @@ import model.BookingDetail;
 import model.User;
 import service.BookingService;
 import service.UserService;
+import util.InputUtils;
 
 import java.util.List;
-import java.util.Scanner;
 
 public class SupportMenu {
     private final BookingService bookingService;
     private final UserService userService;
     private final User currentUser;
-    private final Scanner scanner;
 
     public SupportMenu(User user) {
         this.bookingService = new BookingService();
         this.userService = new UserService();
         this.currentUser = user;
-        this.scanner = new Scanner(System.in);
     }
 
     public void show() {
@@ -32,24 +30,13 @@ public class SupportMenu {
             System.out.println("| 3. Xem và cập nhật hồ sơ                 |");
             System.out.println("| 4. Đăng xuất                             |");
             System.out.println("+------------------------------------------+");
-            System.out.print("Chọn: ");
-
-            int choice = Integer.parseInt(scanner.nextLine());
+            
+            int choice = InputUtils.readInt("Chọn: ", 1, 4);
             switch (choice) {
-                case 1:
-                    showAssignedTasks();
-                    break;
-                case 2:
-                    updatePreparation();
-                    break;
-                case 3:
-                    updateProfile();
-                    break;
-                case 4:
-                    System.out.println("Đăng xuất Support Staff.");
-                    return;
-                default:
-                    System.out.println("Lựa chọn không hợp lệ.");
+                case 1: showAssignedTasks(); break;
+                case 2: updatePreparation(); break;
+                case 3: updateProfile(); break;
+                case 4: return;
             }
         }
     }
@@ -62,19 +49,16 @@ public class SupportMenu {
         System.out.println("Số điện thoại: " + currentUser.getPhone());
         System.out.println("Vai trò: " + currentUser.getRole());
 
-        System.out.print("\nBạn có muốn cập nhật thông tin không? (y/n): ");
-        if (!scanner.nextLine().equalsIgnoreCase("y")) return;
+        String confirm = InputUtils.readString("\nBạn có muốn cập nhật thông tin không? (y/n): ", true);
+        if (!confirm.equalsIgnoreCase("y")) return;
 
-        System.out.print("Nhập họ tên mới (Để trống để giữ nguyên): ");
-        String fullName = scanner.nextLine();
+        String fullName = InputUtils.readString("Nhập họ tên mới (Để trống để giữ nguyên): ", false);
         if (!fullName.isEmpty()) currentUser.setFullName(fullName);
 
-        System.out.print("Nhập email mới (Để trống để giữ nguyên): ");
-        String email = scanner.nextLine();
+        String email = InputUtils.readString("Nhập email mới (Để trống để giữ nguyên): ", false);
         if (!email.isEmpty()) currentUser.setEmail(email);
 
-        System.out.print("Nhập số điện thoại mới (Để trống để giữ nguyên): ");
-        String phone = scanner.nextLine();
+        String phone = InputUtils.readString("Nhập số điện thoại mới (Để trống để giữ nguyên): ", false);
         if (!phone.isEmpty()) currentUser.setPhone(phone);
 
         if (userService.updateProfile(currentUser)) {
@@ -92,8 +76,11 @@ public class SupportMenu {
         }
 
         System.out.println("\n--- CÔNG VIỆC ĐƯỢC PHÂN CÔNG ---");
+        System.out.println("+------+------------+-------------+---------+-----------------+");
+        System.out.println("| ID   | Ngày       | Giờ         | Phòng   | Trạng thái chuẩn bị |");
+        System.out.println("+------+------------+-------------+---------+-----------------+");
         for (Booking b : tasks) {
-            System.out.printf("ID: %d | Ngày: %s | Giờ: %s-%s | Phòng ID: %d | Prep Status: %s\n",
+            System.out.printf("| %-4d | %-10s | %s-%s | %-7d | %-15s |\n",
                     b.getBookingId(), b.getBookingDate(), b.getStartTime(), b.getEndTime(),
                     b.getRoomId(), b.getPrepStatus());
 
@@ -102,46 +89,35 @@ public class SupportMenu {
                 System.out.print("   Chi tiết: ");
                 for (BookingDetail d : details) {
                     if (d.getEquipmentId() != null) {
-                        System.out.print("[Thiết bị ID: " + d.getEquipmentId() + ", SL: " + d.getQuantity() + "] ");
+                        System.out.print("[TB " + d.getEquipmentId() + ", SL: " + d.getQuantity() + "] ");
                     }
                     if (d.getServiceId() != null) {
-                        System.out.print("[Dịch vụ ID: " + d.getServiceId() + ", SL: " + d.getQuantity() + "] ");
+                        System.out.print("[DV " + d.getServiceId() + ", SL: " + d.getQuantity() + "] ");
                     }
                 }
                 System.out.println();
             }
         }
+        System.out.println("+------+------------+-------------+---------+-----------------+");
     }
 
     private void updatePreparation() {
-        System.out.print("\nNhập ID booking để cập nhật trạng thái chuẩn bị: ");
-        int bookingId = Integer.parseInt(scanner.nextLine());
+        int bookingId = InputUtils.readInt("\nNhập ID booking để cập nhật: ", 1, Integer.MAX_VALUE);
 
         System.out.println("Chọn trạng thái chuẩn bị:");
         System.out.println("1. PREPARING");
         System.out.println("2. READY");
-        System.out.println("3. THIẾU THIẾT BỊ");
-        System.out.print("Chọn: ");
-        int choice = Integer.parseInt(scanner.nextLine());
+        System.out.println("3. THIẾU THIẾT BỊ/DỊCH VỤ");
+        int choice = InputUtils.readInt("Chọn: ", 1, 3);
 
         String status = "";
         switch (choice) {
-            case 1:
-                status = "PREPARING";
-                break;
-            case 2:
-                status = "READY";
-                break;
-            case 3:
-                status = "THIẾU THIẾT BỊ";
-                break;
-            default:
-                System.out.println("Lựa chọn không hợp lệ.");
-                return;
+            case 1: status = "PREPARING"; break;
+            case 2: status = "READY"; break;
+            case 3: status = "THIẾU THIẾT BỊ/DỊCH VỤ"; break;
         }
 
-        boolean success = bookingService.updatePrepStatus(bookingId, status);
-        if (success) {
+        if (bookingService.updatePrepStatus(bookingId, status)) {
             System.out.println("Cập nhật thành công.");
         } else {
             System.out.println("Cập nhật thất bại. Vui lòng kiểm tra lại ID booking.");

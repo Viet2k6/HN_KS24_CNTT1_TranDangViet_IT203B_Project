@@ -2,17 +2,13 @@ package presentation;
 
 import model.User;
 import service.AuthService;
-
-
-import java.util.Scanner;
+import util.InputUtils;
 
 public class AuthMenu {
     private final AuthService authService;
-    private final Scanner scanner;
 
     public AuthMenu() {
         this.authService = new AuthService();
-        this.scanner = new Scanner(System.in);
     }
 
     public void show() {
@@ -24,9 +20,8 @@ public class AuthMenu {
             System.out.println("| 2. Đăng nhập                             |");
             System.out.println("| 3. Thoát                                 |");
             System.out.println("+------------------------------------------+");
-            System.out.print("Chọn: ");
-
-            int choice = Integer.parseInt(scanner.nextLine());
+            
+            int choice = InputUtils.readInt("Chọn: ", 1, 3);
 
             switch (choice) {
                 case 1:
@@ -38,8 +33,6 @@ public class AuthMenu {
                 case 3:
                     System.out.println("Thoát chương trình.");
                     return;
-                default:
-                    System.out.println("Lựa chọn không hợp lệ.");
             }
         }
     }
@@ -47,20 +40,11 @@ public class AuthMenu {
     private void registerEmployee() {
         System.out.println("\n--- ĐĂNG KÝ EMPLOYEE ---");
 
-        System.out.print("Nhập username: ");
-        String username = scanner.nextLine();
-
-        System.out.print("Nhập password: ");
-        String password = scanner.nextLine();
-
-        System.out.print("Nhập full name: ");
-        String fullName = scanner.nextLine();
-
-        System.out.print("Nhập email: ");
-        String email = scanner.nextLine();
-
-        System.out.print("Nhập phone: ");
-        String phone = scanner.nextLine();
+        String username = InputUtils.readString("Nhập username: ", true);
+        String password = InputUtils.readString("Nhập password: ", true);
+        String fullName = InputUtils.readString("Nhập full name: ", true);
+        String email = InputUtils.readEmail("Nhập email: ");
+        String phone = InputUtils.readPhone("Nhập phone: ");
 
         boolean result = authService.registerEmployee(username, password, fullName, email, phone);
 
@@ -74,11 +58,8 @@ public class AuthMenu {
     private void login() {
         System.out.println("\n--- ĐĂNG NHẬP ---");
 
-        System.out.print("Nhập username: ");
-        String username = scanner.nextLine();
-
-        System.out.print("Nhập password: ");
-        String password = scanner.nextLine();
+        String username = InputUtils.readString("Nhập username: ", true);
+        String password = InputUtils.readString("Nhập password: ", true);
 
         User user = authService.login(username, password);
 
@@ -87,17 +68,19 @@ public class AuthMenu {
             return;
         }
 
-        System.out.println("Đăng nhập thành công. Vai trò: " + user.getRole());
+        if ("INACTIVE".equalsIgnoreCase(user.getStatus())) {
+            System.out.println("Tài khoản của bạn đã bị khóa.");
+            return;
+        }
+
+        System.out.println("Đăng nhập thành công. Chào mừng " + user.getFullName() + " (" + user.getRole() + ")");
 
         if ("ADMIN".equalsIgnoreCase(user.getRole())) {
-            AdminMenu adminMenu = new AdminMenu(user);
-            adminMenu.show();
+            new AdminMenu(user).show();
         } else if ("SUPPORT".equalsIgnoreCase(user.getRole())) {
-            SupportMenu supportMenu = new SupportMenu(user);
-            supportMenu.show();
+            new SupportMenu(user).show();
         } else if ("EMPLOYEE".equalsIgnoreCase(user.getRole())) {
-            EmployeeMenu employeeMenu = new EmployeeMenu(user);
-            employeeMenu.show();
+            new EmployeeMenu(user).show();
         }
     }
 }

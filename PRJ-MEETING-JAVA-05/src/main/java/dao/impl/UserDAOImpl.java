@@ -27,7 +27,7 @@ public class UserDAOImpl implements UserDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi thêm người dùng: " + e.getMessage());
         }
         return false;
     }
@@ -40,13 +40,13 @@ public class UserDAOImpl implements UserDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return mapUser(rs);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapUser(rs);
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm người dùng theo ID: " + e.getMessage());
         }
         return null;
     }
@@ -59,13 +59,13 @@ public class UserDAOImpl implements UserDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, username);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return mapUser(rs);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapUser(rs);
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm người dùng theo username: " + e.getMessage());
         }
         return null;
     }
@@ -83,7 +83,7 @@ public class UserDAOImpl implements UserDAO {
                 list.add(mapUser(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi lấy danh sách người dùng: " + e.getMessage());
         }
         return list;
     }
@@ -97,12 +97,13 @@ public class UserDAOImpl implements UserDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, role);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                list.add(mapUser(rs));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapUser(rs));
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm người dùng theo vai trò: " + e.getMessage());
         }
         return list;
     }
@@ -125,7 +126,7 @@ public class UserDAOImpl implements UserDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi cập nhật người dùng: " + e.getMessage());
         }
         return false;
     }
@@ -140,7 +141,7 @@ public class UserDAOImpl implements UserDAO {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi xóa người dùng: " + e.getMessage());
         }
         return false;
     }

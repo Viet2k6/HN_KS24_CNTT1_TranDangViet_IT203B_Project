@@ -22,7 +22,7 @@ public class ServiceDAOImpl implements ServiceDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi thêm dịch vụ: " + e.getMessage());
         }
         return false;
     }
@@ -35,13 +35,13 @@ public class ServiceDAOImpl implements ServiceDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return mapService(rs);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapService(rs);
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm dịch vụ theo ID: " + e.getMessage());
         }
         return null;
     }
@@ -59,7 +59,7 @@ public class ServiceDAOImpl implements ServiceDAO {
                 list.add(mapService(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi lấy danh sách dịch vụ: " + e.getMessage());
         }
         return list;
     }
@@ -77,7 +77,7 @@ public class ServiceDAOImpl implements ServiceDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi cập nhật dịch vụ: " + e.getMessage());
         }
         return false;
     }
@@ -92,7 +92,7 @@ public class ServiceDAOImpl implements ServiceDAO {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi xóa dịch vụ: " + e.getMessage());
         }
         return false;
     }

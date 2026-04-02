@@ -45,7 +45,7 @@ public class BookingDAOImpl implements BookingDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi thêm đặt phòng: " + e.getMessage());
         }
         return -1;
     }
@@ -64,12 +64,13 @@ public class BookingDAOImpl implements BookingDAO {
             ps.setTime(3, endTime);
             ps.setTime(4, startTime);
 
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                list.add(mapBooking(rs));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapBooking(rs));
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi kiểm tra xung đột đặt phòng: " + e.getMessage());
         }
         return list;
     }
@@ -82,13 +83,13 @@ public class BookingDAOImpl implements BookingDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return mapBooking(rs);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapBooking(rs);
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm đặt phòng theo ID: " + e.getMessage());
         }
         return null;
     }
@@ -106,7 +107,7 @@ public class BookingDAOImpl implements BookingDAO {
                 list.add(mapBooking(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi lấy danh sách đặt phòng: " + e.getMessage());
         }
         return list;
     }
@@ -120,12 +121,13 @@ public class BookingDAOImpl implements BookingDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, userId);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                list.add(mapBooking(rs));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapBooking(rs));
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi lấy lịch sử đặt phòng: " + e.getMessage());
         }
         return list;
     }
@@ -139,12 +141,13 @@ public class BookingDAOImpl implements BookingDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, supportId);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                list.add(mapBooking(rs));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapBooking(rs));
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi lấy công việc của Support: " + e.getMessage());
         }
         return list;
     }
@@ -173,7 +176,7 @@ public class BookingDAOImpl implements BookingDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi cập nhật đặt phòng: " + e.getMessage());
         }
         return false;
     }
@@ -188,7 +191,7 @@ public class BookingDAOImpl implements BookingDAO {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi xóa đặt phòng: " + e.getMessage());
         }
         return false;
     }

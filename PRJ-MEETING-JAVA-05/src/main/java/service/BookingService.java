@@ -121,7 +121,7 @@ public class BookingService {
 
     public boolean cancelBooking(int bookingId) {
         Booking booking = bookingDAO.findById(bookingId);
-        if (booking != null && !"CANCELLED".equals(booking.getStatus())) {
+        if (booking != null && "PENDING".equals(booking.getStatus())) {
             booking.setStatus("CANCELLED");
             return bookingDAO.update(booking);
         }

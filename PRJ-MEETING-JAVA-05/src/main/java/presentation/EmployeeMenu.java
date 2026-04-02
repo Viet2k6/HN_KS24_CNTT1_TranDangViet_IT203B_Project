@@ -7,12 +7,12 @@ import model.Room;
 import model.Service;
 import model.User;
 import service.*;
+import util.InputUtils;
 
 import java.sql.Date;
 import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 public class EmployeeMenu {
     private final BookingService bookingService;
@@ -21,7 +21,6 @@ public class EmployeeMenu {
     private final ServiceService serviceService;
     private final UserService userService;
     private final User currentUser;
-    private final Scanner scanner;
 
     public EmployeeMenu(User user) {
         this.bookingService = new BookingService();
@@ -30,7 +29,6 @@ public class EmployeeMenu {
         this.serviceService = new ServiceService();
         this.userService = new UserService();
         this.currentUser = user;
-        this.scanner = new Scanner(System.in);
     }
 
     public void show() {
@@ -45,30 +43,15 @@ public class EmployeeMenu {
             System.out.println("| 5. Xem và cập nhật hồ sơ                 |");
             System.out.println("| 6. Đăng xuất                             |");
             System.out.println("+------------------------------------------+");
-            System.out.print("Chọn: ");
-
-            int choice = Integer.parseInt(scanner.nextLine());
+            
+            int choice = InputUtils.readInt("Chọn: ", 1, 6);
             switch (choice) {
-                case 1:
-                    showAllRooms();
-                    break;
-                case 2:
-                    bookRoom();
-                    break;
-                case 3:
-                    showMyBookings();
-                    break;
-                case 4:
-                    cancelBooking();
-                    break;
-                case 5:
-                    updateProfile();
-                    break;
-                case 6:
-                    System.out.println("Đăng xuất nhân viên.");
-                    return;
-                default:
-                    System.out.println("Lựa chọn không hợp lệ.");
+                case 1: showAllRooms(); break;
+                case 2: bookRoom(); break;
+                case 3: showMyBookings(); break;
+                case 4: cancelBooking(); break;
+                case 5: updateProfile(); break;
+                case 6: return;
             }
         }
     }
@@ -81,19 +64,16 @@ public class EmployeeMenu {
         System.out.println("Số điện thoại: " + currentUser.getPhone());
         System.out.println("Vai trò: " + currentUser.getRole());
 
-        System.out.print("\nBạn có muốn cập nhật thông tin không? (y/n): ");
-        if (!scanner.nextLine().equalsIgnoreCase("y")) return;
+        String confirm = InputUtils.readString("\nBạn có muốn cập nhật thông tin không? (y/n): ", true);
+        if (!confirm.equalsIgnoreCase("y")) return;
 
-        System.out.print("Nhập họ tên mới (Để trống để giữ nguyên): ");
-        String fullName = scanner.nextLine();
+        String fullName = InputUtils.readString("Nhập họ tên mới (Để trống để giữ nguyên): ", false);
         if (!fullName.isEmpty()) currentUser.setFullName(fullName);
 
-        System.out.print("Nhập email mới (Để trống để giữ nguyên): ");
-        String email = scanner.nextLine();
+        String email = InputUtils.readString("Nhập email mới (Để trống để giữ nguyên): ", false);
         if (!email.isEmpty()) currentUser.setEmail(email);
 
-        System.out.print("Nhập số điện thoại mới (Để trống để giữ nguyên): ");
-        String phone = scanner.nextLine();
+        String phone = InputUtils.readString("Nhập số điện thoại mới (Để trống để giữ nguyên): ", false);
         if (!phone.isEmpty()) currentUser.setPhone(phone);
 
         if (userService.updateProfile(currentUser)) {
@@ -109,24 +89,24 @@ public class EmployeeMenu {
             System.out.println("Chưa có phòng nào.");
             return;
         }
-        System.out.println("\n--- DANH SÁCH PHÒNG ---");
+        System.out.println("\n+------+---------------------------+----------+----------------------+-------------+");
+        System.out.println("| ID   | Tên phòng                 | Sức chứa | Vị trí               | Trạng thái  |");
+        System.out.println("+------+---------------------------+----------+----------------------+-------------+");
         for (Room room : rooms) {
-            System.out.printf("ID: %d | %-20s | Sức chứa: %d | Vị trí: %-20s | %s\n",
+            System.out.printf("| %-4d | %-25s | %-8d | %-20s | %-11s |\n",
                     room.getRoomId(), room.getRoomName(), room.getCapacity(), room.getLocation(), room.getStatus());
         }
+        System.out.println("+------+---------------------------+----------+----------------------+-------------+");
     }
 
     private void bookRoom() {
         System.out.println("\n--- ĐẶT PHÒNG HỌP ---");
-        System.out.print("Nhập ngày họp (yyyy-mm-dd): ");
-        Date date = Date.valueOf(scanner.nextLine());
-        System.out.print("Giờ bắt đầu (hh:mm:ss): ");
-        Time startTime = Time.valueOf(scanner.nextLine());
-        System.out.print("Giờ kết thúc (hh:mm:ss): ");
-        Time endTime = Time.valueOf(scanner.nextLine());
+        Date date = InputUtils.readDate("Nhập ngày họp");
+        Time startTime = InputUtils.readTime("Giờ bắt đầu");
+        Time endTime = InputUtils.readTime("Giờ kết thúc");
 
         if (!endTime.after(startTime)) {
-            System.out.println("Giờ kết thúc phải sau giờ bắt đầu.");
+            System.out.println("Lỗi: Giờ kết thúc phải sau giờ bắt đầu.");
             return;
         }
 
@@ -137,16 +117,30 @@ public class EmployeeMenu {
         }
 
         System.out.println("\nDanh sách phòng trống:");
+        System.out.println("+------+---------------------------+----------+----------------------+");
+        System.out.println("| ID   | Tên phòng                 | Sức chứa | Vị trí               |");
+        System.out.println("+------+---------------------------+----------+----------------------+");
         for (Room room : availableRooms) {
-            System.out.printf("ID: %d | %-20s | Sức chứa: %d | Vị trí: %s\n",
+            System.out.printf("| %-4d | %-25s | %-8d | %-20s |\n",
                     room.getRoomId(), room.getRoomName(), room.getCapacity(), room.getLocation());
         }
+        System.out.println("+------+---------------------------+----------+----------------------+");
 
-        System.out.print("Chọn ID phòng muốn đặt: ");
-        int roomId = Integer.parseInt(scanner.nextLine());
+        int roomId = InputUtils.readInt("Chọn ID phòng muốn đặt: ", 1, Integer.MAX_VALUE);
+        Room selectedRoom = roomService.getRoomById(roomId);
+        if (selectedRoom == null) {
+            System.out.println("Lỗi: Phòng không tồn tại.");
+            return;
+        }
 
-        System.out.print("Nhập mục đích họp: ");
-        String purpose = scanner.nextLine();
+        int participants = InputUtils.readInt("Nhập số người tham gia: ", 1, 1000);
+        if (participants > selectedRoom.getCapacity()) {
+            System.out.printf("Lỗi: Số người tham gia (%d) vượt quá sức chứa của phòng (%d).\n", 
+                    participants, selectedRoom.getCapacity());
+            return;
+        }
+
+        String purpose = InputUtils.readString("Nhập mục đích họp: ", true);
 
         Booking booking = new Booking();
         booking.setUserId(currentUser.getUserId());
@@ -159,18 +153,17 @@ public class EmployeeMenu {
 
         List<BookingDetail> details = new ArrayList<>();
 
-        System.out.print("Bạn có muốn mượn thiết bị không? (y/n): ");
-        if (scanner.nextLine().equalsIgnoreCase("y")) {
+        String useEquip = InputUtils.readString("Bạn có muốn mượn thiết bị không? (y/n): ", true);
+        if (useEquip.equalsIgnoreCase("y")) {
             addEquipmentDetails(details);
         }
 
-        System.out.print("Bạn có muốn đặt thêm dịch vụ không? (y/n): ");
-        if (scanner.nextLine().equalsIgnoreCase("y")) {
+        String useService = InputUtils.readString("Bạn có muốn đặt thêm dịch vụ không? (y/n): ", true);
+        if (useService.equalsIgnoreCase("y")) {
             addServiceDetails(details);
         }
 
-        boolean success = bookingService.createBooking(booking, details);
-        if (success) {
+        if (bookingService.createBooking(booking, details)) {
             System.out.println("Gửi yêu cầu đặt phòng thành công. Trạng thái: PENDING.");
         } else {
             System.out.println("Đặt phòng thất bại. Vui lòng kiểm tra lại thời gian hoặc ID phòng.");
@@ -185,11 +178,16 @@ public class EmployeeMenu {
         }
 
         while (true) {
-            System.out.print("Nhập ID thiết bị (hoặc 0 để dừng): ");
-            int id = Integer.parseInt(scanner.nextLine());
+            int id = InputUtils.readInt("Nhập ID thiết bị (hoặc 0 để dừng): ", 0, Integer.MAX_VALUE);
             if (id == 0) break;
-            System.out.print("Nhập số lượng: ");
-            int qty = Integer.parseInt(scanner.nextLine());
+            
+            Equipment equip = equipmentService.getEquipmentById(id);
+            if (equip == null) {
+                System.out.println("Lỗi: Thiết bị không tồn tại.");
+                continue;
+            }
+
+            int qty = InputUtils.readInt("Nhập số lượng: ", 1, equip.getAvailableQuantity());
 
             BookingDetail detail = new BookingDetail();
             detail.setEquipmentId(id);
@@ -206,11 +204,16 @@ public class EmployeeMenu {
         }
 
         while (true) {
-            System.out.print("Nhập ID dịch vụ (hoặc 0 để dừng): ");
-            int id = Integer.parseInt(scanner.nextLine());
+            int id = InputUtils.readInt("Nhập ID dịch vụ (hoặc 0 để dừng): ", 0, Integer.MAX_VALUE);
             if (id == 0) break;
-            System.out.print("Nhập số lượng: ");
-            int qty = Integer.parseInt(scanner.nextLine());
+
+            Service service = serviceService.getServiceById(id);
+            if (service == null) {
+                System.out.println("Lỗi: Dịch vụ không tồn tại.");
+                continue;
+            }
+
+            int qty = InputUtils.readInt("Nhập số lượng: ", 1, 100);
 
             BookingDetail detail = new BookingDetail();
             detail.setServiceId(id);
@@ -221,27 +224,42 @@ public class EmployeeMenu {
 
     private void showMyBookings() {
         List<Booking> myBookings = bookingService.getBookingsByUserId(currentUser.getUserId());
-        System.out.println("\n--- LỊCH SỬ ĐẶT PHÒNG CỦA BẠN ---");
+        System.out.println("\n--- LỊCH SỬ ĐẶT PHÒNG ---");
         if (myBookings.isEmpty()) {
             System.out.println("Bạn chưa có yêu cầu đặt phòng nào.");
-        } else {
-            for (Booking b : myBookings) {
-                String prepStatus = (b.getPrepStatus() != null) ? b.getPrepStatus() : "N/A";
-                System.out.printf("ID: %d | Ngày: %s | Giờ: %s-%s | Phòng: %d | Status: %s | Chuẩn bị: %s\n",
-                        b.getBookingId(), b.getBookingDate(), b.getStartTime(), b.getEndTime(), 
-                        b.getRoomId(), b.getStatus(), prepStatus);
-            }
+            return;
         }
+        System.out.println("+------+------------+-------------+---------+------------+------------+");
+        System.out.println("| ID   | Ngày       | Giờ         | Phòng   | Trạng thái | Chuẩn bị   |");
+        System.out.println("+------+------------+-------------+---------+------------+------------+");
+        for (Booking b : myBookings) {
+            String prepStatus = (b.getPrepStatus() != null) ? b.getPrepStatus() : "N/A";
+            System.out.printf("| %-4d | %-10s | %s-%s | %-7d | %-10s | %-10s |\n",
+                    b.getBookingId(), b.getBookingDate(), b.getStartTime(), b.getEndTime(), 
+                    b.getRoomId(), b.getStatus(), prepStatus);
+        }
+        System.out.println("+------+------------+-------------+---------+------------+------------+");
     }
 
     private void cancelBooking() {
-        System.out.print("\nNhập ID booking muốn hủy: ");
-        int bookingId = Integer.parseInt(scanner.nextLine());
-        boolean result = bookingService.cancelBooking(bookingId);
-        if (result) {
+        int bookingId = InputUtils.readInt("\nNhập ID booking muốn hủy: ", 1, Integer.MAX_VALUE);
+        
+        Booking booking = bookingService.getBookingById(bookingId);
+        if (booking == null) {
+            System.out.println("Lỗi: Không tìm thấy đặt phòng với ID này.");
+            return;
+        }
+
+        if (!"PENDING".equals(booking.getStatus())) {
+            System.out.println("Lỗi: Không thể hủy. Chỉ cho phép hủy các yêu cầu đang ở trạng thái PENDING.");
+            System.out.println("Trạng thái hiện tại: " + booking.getStatus());
+            return;
+        }
+
+        if (bookingService.cancelBooking(bookingId)) {
             System.out.println("Hủy đặt phòng thành công.");
         } else {
-            System.out.println("Hủy thất bại. Vui lòng kiểm tra lại ID hoặc trạng thái booking.");
+            System.out.println("Hủy thất bại. Vui lòng thử lại sau.");
         }
     }
 }

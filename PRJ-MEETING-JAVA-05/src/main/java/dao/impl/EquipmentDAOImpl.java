@@ -24,7 +24,7 @@ public class EquipmentDAOImpl implements EquipmentDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi thêm thiết bị: " + e.getMessage());
         }
         return false;
     }
@@ -37,13 +37,13 @@ public class EquipmentDAOImpl implements EquipmentDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return mapEquipment(rs);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapEquipment(rs);
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm thiết bị theo ID: " + e.getMessage());
         }
         return null;
     }
@@ -61,7 +61,7 @@ public class EquipmentDAOImpl implements EquipmentDAO {
                 list.add(mapEquipment(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi lấy danh sách thiết bị: " + e.getMessage());
         }
         return list;
     }
@@ -81,7 +81,23 @@ public class EquipmentDAOImpl implements EquipmentDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi cập nhật thiết bị: " + e.getMessage());
+        }
+        return false;
+    }
+
+    @Override
+    public boolean updateAvailableQuantity(int equipmentId, int availableQuantity) {
+        String sql = "update equipments set available_quantity = ? where equipment_id = ?";
+        try (Connection conn = JDBCConnection.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, availableQuantity);
+            ps.setInt(2, equipmentId);
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Lỗi SQL khi cập nhật số lượng thiết bị: " + e.getMessage());
         }
         return false;
     }
@@ -96,24 +112,7 @@ public class EquipmentDAOImpl implements EquipmentDAO {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return false;
-    }
-
-    @Override
-    public boolean updateAvailableQuantity(int equipmentId, int availableQuantity) {
-        String sql = "update equipments set available_quantity = ? where equipment_id = ?";
-
-        try (Connection conn = JDBCConnection.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setInt(1, availableQuantity);
-            ps.setInt(2, equipmentId);
-
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi xóa thiết bị: " + e.getMessage());
         }
         return false;
     }

@@ -40,7 +40,20 @@ public class UserService {
         return userDAO.findByRole(role);
     }
 
+    public User getUserById(int id) {
+        return userDAO.findById(id);
+    }
+
     public boolean updateProfile(User user) {
         return userDAO.update(user);
+    }
+
+    public boolean updateUserStatus(int userId, String status) {
+        User user = userDAO.findById(userId);
+        if (user != null) {
+            user.setStatus(status);
+            return userDAO.update(user);
+        }
+        return false;
     }
 }

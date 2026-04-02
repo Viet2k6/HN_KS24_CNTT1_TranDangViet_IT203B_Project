@@ -24,7 +24,7 @@ public class RoomDAOImpl implements RoomDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi thêm phòng: " + e.getMessage());
         }
         return false;
     }
@@ -37,13 +37,13 @@ public class RoomDAOImpl implements RoomDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return mapRoom(rs);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapRoom(rs);
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm phòng theo ID: " + e.getMessage());
         }
         return null;
     }
@@ -56,13 +56,13 @@ public class RoomDAOImpl implements RoomDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, roomName);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return mapRoom(rs);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapRoom(rs);
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm phòng theo tên: " + e.getMessage());
         }
         return null;
     }
@@ -80,7 +80,7 @@ public class RoomDAOImpl implements RoomDAO {
                 list.add(mapRoom(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi lấy danh sách phòng: " + e.getMessage());
         }
         return list;
     }
@@ -100,14 +100,14 @@ public class RoomDAOImpl implements RoomDAO {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi cập nhật phòng: " + e.getMessage());
         }
         return false;
     }
+
     @Override
     public List<Room> findAvailableRooms(Date date, Time startTime, Time endTime) {
         List<Room> list = new ArrayList<>();
-        // Room is available if: status is AVAILABLE AND not in any overlapping bookings
         String sql = "select * from rooms where status = 'AVAILABLE' and room_id not in (" +
                 "select room_id from bookings where booking_date = ? and status != 'CANCELLED' " +
                 "and start_time < ? and end_time > ?)";
@@ -119,12 +119,13 @@ public class RoomDAOImpl implements RoomDAO {
             ps.setTime(2, endTime);
             ps.setTime(3, startTime);
 
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                list.add(mapRoom(rs));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRoom(rs));
+                }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi tìm phòng trống: " + e.getMessage());
         }
         return list;
     }
@@ -139,12 +140,12 @@ public class RoomDAOImpl implements RoomDAO {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.err.println("Lỗi SQL khi xóa phòng: " + e.getMessage());
         }
         return false;
     }
 
-private Room mapRoom(ResultSet rs) throws SQLException {
+    private Room mapRoom(ResultSet rs) throws SQLException {
         Room room = new Room();
         room.setRoomId(rs.getInt("room_id"));
         room.setRoomName(rs.getString("room_name"));

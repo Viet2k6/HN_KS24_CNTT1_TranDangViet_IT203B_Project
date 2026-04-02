@@ -65,5 +65,3 @@ create table booking_details (
 
 insert into users(username, password_hash, full_name, email, phone, role, status)
 values ('admin', '$2a$10$ZqD99isSX80vAxr8.mklteYiMCm27U7G4J32m/vgISQJjWpns/UeO', 'Trần Đăng Việt', 'admin@gmail.com', '0123456789', 'ADMIN', 'ACTIVE');
-
-
